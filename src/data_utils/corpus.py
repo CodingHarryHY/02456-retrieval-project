@@ -81,6 +81,8 @@ class Corpus:
             for i in range(len(self.ds[key])):
                 query_ids.append(f'q{q_id_counter}')
                 documents = self.ds[key]['text'][i]
+                if isinstance(documents, str):
+                    documents = [documents]
                 relevant_ids = []
                 for doc in documents:
                     relevant_ids.append(f'doc{doc_id_counter}')

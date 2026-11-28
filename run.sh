@@ -21,18 +21,33 @@ set -e # exit on error
 
 VENV=.bert-gpu
 PY_MODULE=python3/3.10.13
+DATA_DIR=retrieval_data
+DATASETS="fiqa squad"
 
 module load $PY_MODULE
+unset PYTHONPATH
 
-
-# Create Virtual Env
+# Create venv
 if [ ! -z $step01 ]; then
   [ -d $VENV ] || python3 -m venv $VENV
   source $VENV/bin/activate
-  python -m pip install --no-cache-dir -U pip
-  python -m pip install --no-cache-dir -e .
+  python -m pip install -U pip
+  python -m pip install -e .
   python -c "import torch, transformers, datasets; \
 print('torch', torch.__version__); \
 print('transformers', transformers.__version__, 'datasets', datasets.__version__)"
 fi
 
+source $VENV/bin/activate 
+
+if [ ! -z $step02 ]; then
+  for ds in $DATASETS; do
+    if [ -d $DATA_DIR/$ds ]; then
+      echo "[step02] $DATA_DIR/$ds already exists, skipping"
+      continue
+    fi
+    echo "[step02] downloading $ds to $DATA_DIR/$ds"
+    HF_HUB_OFFLINE=0 HF_DATASETS_OFFLINE=0  \
+      python -c "from src.data_utils.corpus import Corpus; Corpus('$ds', '$DATA_DIR')"
+  done
+fi
