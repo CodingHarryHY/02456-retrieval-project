@@ -8,6 +8,7 @@ __pycache__/
 
 # 
 outputs/
+.bert-gpu/
 retrieval_data/
 .DS_Store
 

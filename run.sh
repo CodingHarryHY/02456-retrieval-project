@@ -25,7 +25,7 @@ DATA_DIR=retrieval_data
 DATASETS="fiqa squad"
 
 module load $PY_MODULE
-unset PYTHONPATH
+#unset PYTHONPATH
 
 # Create venv
 if [ ! -z $step01 ]; then
