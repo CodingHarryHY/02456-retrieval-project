@@ -19,12 +19,20 @@ fi
 
 set -e # exit on error
 
+VENV=.bert-gpu
+PY_MODULE=python3/3.10.13
+
+module load $PY_MODULE
+
+
 # Create Virtual Env
 if [ ! -z $step01 ]; then
-  module load python3/3.10.13
-  python3 -m venv .bert-gpu
-  source bert-gpu/bin/activate
-  python -m pip install -e .
-  ## TODO add sanity check
+  [ -d $VENV ] || python3 -m venv $VENV
+  source $VENV/bin/activate
+  python -m pip install --no-cache-dir -U pip
+  python -m pip install --no-cache-dir -e .
+  python -c "import torch, transformers, datasets; \
+print('torch', torch.__version__); \
+print('transformers', transformers.__version__, 'datasets', datasets.__version__)"
 fi
 
