@@ -13,12 +13,15 @@ class Corpus:
             with tempfile.TemporaryDirectory(prefix=f"{dataset_name}_raw_", ignore_cleanup_errors=True) as raw_data_dir:
                 self.ds = self.__load_data(base_dir=raw_data_dir)
                 self.__rename_columns()
-                self.relevant_ids = self.__assign_ids()
+                self.__assign_ids()
                 DatasetDict(self.ds).save_to_disk(save_dir)
                 self.ds = load_from_disk(save_dir)
             print(f"Saved {self.dataset_name} dataset to path {save_dir}.")
         else:
             self.ds = load_from_disk(save_dir)
+        self.relevant_ids = {
+            q: d for split in self.ds.values() for q, d in zip(split["query_id"], split["document_id"])
+        }
 
     @property
     def train(self):
@@ -61,6 +64,16 @@ class Corpus:
             self.ds[key] = self.ds[key].rename_column(column_mapping[self.dataset_name], "text")
             if self.dataset_name == "squad":
                 self.ds[key] = self.ds[key].map(lambda b: {"text": [[c] for c in b["text"]]}, batched=True)
+            # Drop empty answers and queries without an answer
+            self.ds[key] = self.ds[key].map(
+                lambda b: {"text": [[t for t in texts if t.strip()] for texts in b["text"]]}, batched=True
+            )
+            n_before = self.ds[key].num_rows
+            self.ds[key] = self.ds[key].filter(lambda x: len(x["text"]) > 0)
+            if self.ds[key].num_rows < n_before:
+                print(
+                    f"[{self.dataset_name}/{key}] dropped {n_before - self.ds[key].num_rows} queries with no non-empty documents"
+                )
 
     def __assign_ids(self):
         q_id_counter = 0

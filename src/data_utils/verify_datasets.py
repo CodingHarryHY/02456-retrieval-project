@@ -13,7 +13,7 @@ from src.data_utils.corpus import Corpus
 from src.data_utils.dataset import DocumentDataset
 
 EXPECTED_ROWS = {
-    "fiqa": {"train": 5500, "validation": 500, "test": 648},
+    "fiqa": {"train": 5498, "validation": 500, "test": 648},
     "squad": {"train": 87599, "validation": 10570},
 }
 REQUIRED_COLS = {"question", "text", "query_id", "document_id"}
@@ -86,9 +86,9 @@ def verify(name: str, data_dir: str) -> bool:
     index = DocumentDataset(all_docs).GetDocuments()
     if {d.GetId() for d in index} != set(id_to_text):
         fail("index ids != ids referenced by queries")
-    short = [d for d in index if len(d.GetText()) <= 1]
+    short = [d for d in index if len(d.GetText().strip()) == 1]
     if short:
-        fail("index docs of length <= 1 (char-zip bug)", short[0].GetId())
+        fail("index docs of length == 1 (char-zip bug)", short[0].GetId())
 
     # 5. Stats
     doc_words = sorted(len(t.split()) for t in id_to_text.values())
