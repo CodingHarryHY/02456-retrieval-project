@@ -40,6 +40,7 @@ fi
 
 source $VENV/bin/activate 
 
+# Download datasets to HPC
 if [ ! -z $step02 ]; then
   for ds in $DATASETS; do
     if [ -d $DATA_DIR/$ds ]; then
@@ -50,4 +51,10 @@ if [ ! -z $step02 ]; then
     HF_HUB_OFFLINE=0 HF_DATASETS_OFFLINE=0  \
       python -c "from src.data_utils.corpus import Corpus; Corpus('$ds', '$DATA_DIR')"
   done
+fi
+
+# Inspect datasets
+if [ ! -z $step03 ]; then
+  HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 \
+    python -m src.data_utils.verify_datasets --data-dir $DATA_DIR $DATASETS
 fi
