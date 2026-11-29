@@ -58,3 +58,8 @@ if [ ! -z $step03 ]; then
   HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 \
     python -m src.data_utils.verify_datasets --data-dir $DATA_DIR $DATASETS
 fi
+
+# Download encoder weights
+if [ ! -z $step04 ]; then
+  HF_HUB_OFFLINE=0 python -m src.retrievers.models.download_weights
+fi

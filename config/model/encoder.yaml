@@ -1,6 +1,20 @@
-pooling_type: 'cls' # mean | cls | max
-emb_dim: 128
-hidden_dim: 32
-n_heads: 4
-n_layers: 6
-feed_forward_dim: 768
+# Pretrained Encoder: ModernBERT-base (https://huggingface.co/answerdotai/ModernBERT-base)
+backbone: pretrained                # pretrained | scratch
+hf_repo: answerdotai/ModernBERT-base
+weights_dir: models/ModernBERT-base
+
+# Architecture hyperparams. With backbone=pretrained these must match the checkpoint's config.json
+# (the encoder raises an error otherwise); with backbone=scratch they define the new model.
+emb_dim: 768                        # hidden_size
+n_heads: 12                         # num_attention_heads (head dim = 768 / 12 = 64)
+n_layers: 22                        # num_hidden_layers
+feed_forward_dim: 1152              # intermediate_size (GLU: input projection is 2 x 1152)
+global_attn_every_n_layers: 3       # every 3rd layer attends globally, the rest locally (from paper "Alternating Attention" subsec)
+local_attention: 128                # local attention window (64 tokens each side)
+max_position_embeddings: 8192
+
+# Pooling and inference
+pooling_type: mean                  # mean | cls | max
+query_max_len: 64                   # queries average ~11 words
+doc_max_len: 1024                   # FiQA p95 (from steps 3) is ~630 tokens; 512 for SQuAD
+attn_implementation: sdpa           # sdpa | eager (needed for attention maps) | flash_attention_2

@@ -1,5 +1,5 @@
 hydra-core
-transformers>=4.48
+transformers>=5,<6
 torch
 datasets
 scipy
