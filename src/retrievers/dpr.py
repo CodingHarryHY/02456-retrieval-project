@@ -1,3 +1,4 @@
+import torch
 from src.retrievers.models.encoder import TransformerEncoder
 
 class DPR:
@@ -6,17 +7,14 @@ class DPR:
         self.__load_models()
     
     def __load_models(self):
-        # n_heads, n_layers, emb_in, hidden_dim, feed_forward_dim
-        query_encoder = TransformerEncoder(...)
-        document_encoder = TransformerEncoder(...)
-        
-        query_weights_path = self.cfg.model.get('query_encoder_weights_path', None)
-        if self.cfg.model.get('query_encoder_weights_path', None):
-            query_encoder.load_state_dict(query_weights_path)
+        self.query_encoder = TransformerEncoder(self.cfg)
+        self.document_encoder = TransformerEncoder(self.cfg)
 
-        document_weights_path = self.cfg.model.get('document_encoder_weights_path', None)
-        if self.cfg.model.get('query_encoder_weights_path', None):
-            document_encoder.load_state_dict(document_weights_path)
+        for encoder, key in [(self.query_encoder, "query_encoder_weights_path"),
+                             (self.document_encoder, "document_encoder_weights_path")]:
+            path = self.cfg.model.get(key, None)
+            if path:
+                encoder.load_state_dict(torch.load(path, map_location="cpu"))
 
     
 
