@@ -1,6 +1,7 @@
 # Pretrained Encoder: ModernBERT-base (https://huggingface.co/answerdotai/ModernBERT-base)
 backbone: pretrained                # pretrained | scratch
 hf_repo: answerdotai/ModernBERT-base
+hf_revision: 8949b909ec900327062f0ebf497f51aef5e6f0c8
 weights_dir: models/ModernBERT-base
 
 # Architecture hyperparams. With backbone=pretrained these must match the checkpoint's config.json
