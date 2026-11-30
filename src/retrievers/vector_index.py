@@ -11,8 +11,8 @@ class FaissVectorIndex:
 
     def __init__(self,
                  index: faiss.IndexFlatIP | None = None,
-                 documents: list[Document] | None = [],
-                 metadata: dict = {}):
+                 documents: list[Document] | None = None,
+                 metadata: dict | None = None):
         self.index = index
         self.documents = list(documents) if documents is not None else []
         self.metadata = dict(metadata) if metadata is not None else {}
