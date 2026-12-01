@@ -4,12 +4,17 @@ import torch.nn.functional as F
 
 
 class DPRLoss(nn.Module):
-    def __init__(self):
+    def __init__(self, temperature: float = 0.05):
         super().__init__()
+        if temperature <= 0:
+            raise ValueError("temperature must be positive")
+        self.temperature = temperature
 
     def forward(self, queries: torch.Tensor, documents: torch.Tensor) -> torch.Tensor:
-        scores = torch.matmul(queries, documents.T)
+        q_norm = F.normalize(queries, p=2, dim=-1)
+        d_norm = F.normalize(documents, p=2, dim=-1)
+
+        logits = torch.matmul(q_norm, d_norm.T) / self.temperature
         batch_size = queries.size(0)
         targets = torch.arange(batch_size, device=queries.device)
-        loss = F.cross_entropy(scores, targets)
-        return loss
+        return F.cross_entropy(logits, targets)
