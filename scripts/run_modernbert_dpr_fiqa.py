@@ -175,12 +175,12 @@ def main() -> None:
     for top_k in [5, 10, 20]:
         t_val = time.perf_counter()
         val_relevancies = retrieveQueryAndGetRelevancies(dpr, val_queries, k=top_k)
-        val_scores = Evaluate(val_relevancies, val_queries)
+        val_scores = Evaluate(val_relevancies, val_queries, k=top_k)
         print(f"\n[Val  | top-{top_k:2d}] scores={val_scores} (time={time.perf_counter() - t_val:.2f}s)")
 
         t_test = time.perf_counter()
         test_relevancies = retrieveQueryAndGetRelevancies(dpr, test_queries, k=top_k)
-        test_scores = Evaluate(test_relevancies, test_queries)
+        test_scores = Evaluate(test_relevancies, test_queries, k=top_k)
         print(f"[Test | top-{top_k:2d}] scores={test_scores} (time={time.perf_counter() - t_test:.2f}s)")
 
     # 6. Export top-5 retrieval samples for qualitative comparison with MiniLM

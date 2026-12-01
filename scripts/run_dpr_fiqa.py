@@ -54,13 +54,13 @@ for k in [5, 10, 20]:
     print(f"\nRetrieving top-{k} results for Val queries...")
     t_val = time.perf_counter()
     relevancies_val = retrieveQueryAndGetRelevancies(dpr, val_queries, k=k)
-    scores_val = Evaluate(relevancies_val, val_queries)
+    scores_val = Evaluate(relevancies_val, val_queries, k=k)
     print(f"Val results for top-{k}, scores: {scores_val}, time taken: {time.perf_counter() - t_val:.2f} seconds.")
 
     print(f"\nRetrieving top-{k} results for Test queries...")
     t_test = time.perf_counter()
     relevancies_test = retrieveQueryAndGetRelevancies(dpr, test_queries, k=k)
-    scores_test = Evaluate(relevancies_test, test_queries)
+    scores_test = Evaluate(relevancies_test, test_queries, k=k)
     print(f"Test results for top-{k}, scores: {scores_test}, time taken: {time.perf_counter() - t_test:.2f} seconds.")
 
 # export top-5 retrieved results for Val/Test queries to JSON for evaluation

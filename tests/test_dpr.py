@@ -37,9 +37,9 @@ with tempfile.TemporaryDirectory() as tmpdir:
         Query('Credit score tips', id='q1', relevant_document_ids=['doc3']),
     ]
     relevancies = retrieveQueryAndGetRelevancies(dpr_loaded, eval_queries, k=3)
-    scores = Evaluate(relevancies, eval_queries)
+    scores = Evaluate(relevancies, eval_queries, k=3)
     print('Toy eval scores:', scores)
-    assert scores['recall'] == 1.0
+    assert scores['recall@3'] == 1.0
 
 # 4. test mismatched encoder interception
 enc_bad = DummyEncoderAdapter(dim=32, similarity='cosine')
