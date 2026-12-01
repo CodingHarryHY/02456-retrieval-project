@@ -1,6 +1,6 @@
 import hashlib
 from abc import ABC, abstractmethod
-from transformers import AutoModel, AutoTokenizer
+from transformers import AutoModel, AutoTokenizer, AutoConfig
 
 import numpy as np
 import torch
@@ -163,9 +163,23 @@ class HFEncoderAdapter(BaseEncoderAdapter):
         else:
             self.device = device
 
-        # load the model and tokenizer from huggingface
+        # load the tokenizer from huggingface
         self.tokenizer = AutoTokenizer.from_pretrained(model_name, cache_dir="outputs/hf_cache")
-        self.model = AutoModel.from_pretrained(model_name, cache_dir="outputs/hf_cache")
+
+        if checkpoint_path:
+            config = AutoConfig.from_pretrained(model_name, cache_dir="outputs/hf_cache")
+            self.model = AutoModel.from_config(config)
+
+            ckpt = torch.load(checkpoint_path, map_location=self.device, weights_only=True)
+            if isinstance(ckpt, dict) and "model_state_dict" in ckpt:
+                state_dict = ckpt["model_state_dict"]
+            else:
+                state_dict = ckpt
+
+            self.model.load_state_dict(state_dict)
+        else:
+            # load the model from huggingface
+            self.model = AutoModel.from_pretrained(model_name, cache_dir="outputs/hf_cache")
 
         # move model to target device and switch to inference mode (disable dropout)
         self.model.to(self.device)
@@ -209,6 +223,10 @@ class HFEncoderAdapter(BaseEncoderAdapter):
 
                 # convert to numpy and append to vectors
                 vectors.append(pooled_output.cpu().numpy())
+
+                # processing progress
+                if (i // batch_size) % 20 == 0:
+                    print(f"    Encoding progress: {min(i + batch_size, len(texts))}/{len(texts)}")
 
         # concatenate vectors into a shape is (len(texts), dim), dtype is np.float32 ndarray
         embeddings = np.vstack(vectors).astype(np.float32)
