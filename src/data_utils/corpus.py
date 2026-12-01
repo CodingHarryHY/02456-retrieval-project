@@ -1,7 +1,16 @@
 import os
 import shutil
+import json
 from datasets import Dataset, DatasetDict, load_from_disk
 from src.data_utils.download_retrieval_datasets import get_fiqa_dataset, get_squad_dataset
+
+def fix_squad_text(batch: dict) -> dict:
+    result = []
+    if 'text' in batch.keys():
+        for text in batch['text']:
+            result.append([text])
+
+    return {'text': result}
 
 class Corpus:
     def __init__(self, dataset_name: str, base_dir: str):
@@ -15,11 +24,15 @@ class Corpus:
             self.relevant_ids = self.__assign_ids()
             os.makedirs(f'{base_dir}/{self.dataset_name}', exist_ok=True)
             DatasetDict(self.ds).save_to_disk(f'{base_dir}/{self.dataset_name}')
+            with open(f'{base_dir}/{self.dataset_name}/relevant_ids.json', 'w') as f:
+                json.dump(self.relevant_ids, f)
+            
             print(f'Saved {self.dataset_name} dataset to path {base_dir}/{self.dataset_name}.')
             shutil.rmtree(f'{base_dir}/raw')
         else:
             self.ds = load_from_disk(f'{base_dir}/{self.dataset_name}')
-
+            with open(f'{base_dir}/{self.dataset_name}/relevant_ids.json', 'r') as f:
+                self.relevant_ids = json.load(f)
 
     @property
     def train(self):
@@ -65,9 +78,10 @@ class Corpus:
         column_mapping = {'fiqa':  'ground_truths',
                           'squad': 'context'
                          }
-        
         for key in self.ds:
             self.ds[key] = self.ds[key].rename_column(column_mapping[self.dataset_name], 'text')
+            if self.dataset_name == 'squad':
+                self.ds[key] = self.ds[key].map(fix_squad_text, batched=True, batch_size=256)
         return self.ds
 
     def __assign_ids(self):
