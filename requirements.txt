@@ -1,6 +1,6 @@
 hydra-core
-transformers
+transformers>=5,<6
 torch
 datasets
 scipy
-.
+matplotlib
