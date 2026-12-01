@@ -26,13 +26,20 @@ class Corpus:
             DatasetDict(self.ds).save_to_disk(f'{base_dir}/{self.dataset_name}')
             with open(f'{base_dir}/{self.dataset_name}/relevant_ids.json', 'w') as f:
                 json.dump(self.relevant_ids, f)
-            
+
             print(f'Saved {self.dataset_name} dataset to path {base_dir}/{self.dataset_name}.')
             shutil.rmtree(f'{base_dir}/raw')
         else:
             self.ds = load_from_disk(f'{base_dir}/{self.dataset_name}')
-            with open(f'{base_dir}/{self.dataset_name}/relevant_ids.json', 'r') as f:
-                self.relevant_ids = json.load(f)
+            rel_path = f'{base_dir}/{self.dataset_name}/relevant_ids.json'
+            if os.path.exists(rel_path):
+                with open(rel_path, 'r') as f:
+                    self.relevant_ids = json.load(f)
+
+            self.relevant_ids = {}
+            for split in self.ds.values():
+                self.relevant_ids.update(zip(split["query_id"], split["document_id"]))
+
 
     @property
     def train(self):
