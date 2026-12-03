@@ -17,12 +17,12 @@ python main.py            # Run TF-IDF on FIQA
 python main.py top_k=20   # Override a config value
 ```
 
-This prints recall@k for the train, validation and test splits. Settings are managed with Hydra in `config/`.
+This prints recall@k for the train, validation and test splits. Settings are managed with Hydra in `configs/`.
 
 ## Structure
 
 ```
-config/           Experiment, dataset, retriever, and model settings.
+configs/           Experiment, dataset, retriever, and model settings.
 main.py           Runs retrieval using TF-IDF and a preliminary evaluation pipeline.
 src/
 ├── data_utils/   Dataset loading, corpus, document and query classes.

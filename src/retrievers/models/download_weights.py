@@ -1,4 +1,4 @@
-"""Download the encoder checkpoint from config/model/encoder.yaml into model.weights_dir."""
+"""Download the encoder checkpoint from configs/model/encoder.yaml into model.weights_dir."""
 
 import argparse
 import os
@@ -12,7 +12,7 @@ FILES = ["config.json", "model.safetensors", "tokenizer.json", "tokenizer_config
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="config/model/encoder.yaml")
+    parser.add_argument("--config", default="configs/model/encoder.yaml")
     parser.add_argument("--base-path", default=".")
     args = parser.parse_args()
 

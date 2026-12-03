@@ -59,7 +59,7 @@ class TransformerEncoder(nn.Module):
             raise ValueError(f"Unknown backbone {m.backbone!r}, expected 'pretrained' or 'scratch'")
 
     def _check_architecture(self):
-        """Fails if config/model/encoder.yaml does not describe the checkpoint that was loaded."""
+        """Fails if configs/model/encoder.yaml does not describe the checkpoint that was loaded."""
         m, hf = self.cfg.model, self.model.config
         expected = {
             "hidden_size": m.emb_dim,
@@ -76,7 +76,7 @@ class TransformerEncoder(nn.Module):
         )
         diff = {k: {"yaml": expected[k], "checkpoint": actual[k]} for k in expected if expected[k] != actual[k]}
         if diff:
-            raise ValueError(f"config/model/encoder.yaml does not match {self.weights_dir}/config.json: {diff}")
+            raise ValueError(f"configs/model/encoder.yaml does not match {self.weights_dir}/config.json: {diff}")
 
     def pool(self, x, attention_mask):
         """
