@@ -1,0 +1,30 @@
+defaults:
+  - _self_
+  - dataset: fiqa
+  - model: encoder
+
+device: auto
+base_path: "."
+data_dir: retrieval_data
+out_root: outputs
+seed: 0
+split: test                 # test | val
+ks: [1, 5, 10, 20, 100]
+confusion_k: 10
+batch_size: 128
+precision: bf16
+max_queries: null          
+max_docs: null
+n_examples: 50            
+
+methods: [tf_idf, bm25, dpr_pretrained, dpr_ft_fiqa, dpr_ft_squad]
+bm25: {k1: 1.5, b: 0.75}
+finetuned:                 
+  dpr_ft_fiqa: ${out_root}/dpr/fiqa/best
+  dpr_ft_squad: ${out_root}/dpr/squad/best
+
+results_dir: ${out_root}/results/${dataset.name}
+
+hydra:
+  run:
+    dir: ${results_dir}

@@ -1,0 +1,17 @@
+defaults:
+  - _self_
+  - dataset: fiqa
+  - model: encoder
+  - train: dpr
+
+device: auto                # auto | cuda | mps | cpu
+base_path: "."
+data_dir: retrieval_data
+out_root: outputs
+seed: 0
+max_docs: null
+
+
+hydra:
+  run:
+    dir: ${train.output_dir}

@@ -1,0 +1,28 @@
+defaults:
+  - _self_
+  - dataset: fiqa
+  - model: encoder
+
+device: auto
+base_path: "."
+data_dir: retrieval_data
+out_root: outputs
+seed: 0
+results_dir: ${out_root}/results/${dataset.name}
+figures_dir: ${out_root}/figures/${dataset.name}
+train_runs:                 
+  fiqa: ${out_root}/dpr/fiqa
+  squad: ${out_root}/dpr/squad
+
+attention:
+  method: dpr_ft_${dataset.name}          
+  checkpoint: ${out_root}/dpr/${dataset.name}/best
+  split: test
+  n_examples: 2             
+  query_ids: null           
+  layers: [0, 3, 10, 21]
+  top_k_tokens: 30
+
+hydra:
+  run:
+    dir: ${figures_dir}
