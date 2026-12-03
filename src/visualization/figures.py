@@ -265,7 +265,7 @@ def run(cfg):
     attention_figures(cfg)
 
 
-@hydra.main(config_path="../../config", config_name="visualize", version_base=None)
+@hydra.main(config_path="../../configs", config_name="visualize", version_base=None)
 def main(cfg):
     run(cfg)
 

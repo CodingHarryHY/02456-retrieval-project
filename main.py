@@ -5,7 +5,7 @@ from src.data_utils.query import Query
 from src.retrievers.utils import retrieveQueryAndGetRelevancies
 from src.evaluation.metrics import Evaluate, aggregateConfusionMatrix
 
-@hydra.main(config_path='config', config_name='fiqa_experiment.yaml', version_base=None)
+@hydra.main(config_path='configs', config_name='fiqa_experiment.yaml', version_base=None)
 def main(cfg):
     ### Load a dataset
     corpus = Corpus(dataset_name=cfg.dataset.name, base_dir=f'{cfg.base_path}/retrieval_data')

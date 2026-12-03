@@ -90,7 +90,7 @@ def run(cfg):
             torch.cuda.empty_cache()
 
 
-@hydra.main(config_path="../../config", config_name="evaluate", version_base=None)
+@hydra.main(config_path="../../configs", config_name="evaluate", version_base=None)
 def main(cfg):
     run(cfg)
 

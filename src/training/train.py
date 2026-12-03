@@ -39,7 +39,7 @@ def run(cfg):
     trainer.fit(pairs, documents, val_queries, out_dir)
 
 
-@hydra.main(config_path="../../config", config_name="dpr_train", version_base=None)
+@hydra.main(config_path="../../configs", config_name="dpr_train", version_base=None)
 def main(cfg):
     run(cfg)
 
