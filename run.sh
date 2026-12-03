@@ -22,44 +22,52 @@ set -e # exit on error
 VENV=.bert-gpu
 PY_MODULE=python3/3.10.13
 DATA_DIR=retrieval_data
-DATASETS="fiqa squad"
 
 module load $PY_MODULE
-#unset PYTHONPATH
+unset PYTHONPATH                                  
+export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1     
+mkdir -p logs                                     
 
-# Create venv
+# Create venv and install the project
 if [ ! -z $step01 ]; then
   [ -d $VENV ] || python3 -m venv $VENV
   source $VENV/bin/activate
   python -m pip install -U pip
   python -m pip install -e .
-  python -c "import torch, transformers, datasets; \
-print('torch', torch.__version__); \
-print('transformers', transformers.__version__, 'datasets', datasets.__version__)"
 fi
 
-source $VENV/bin/activate 
+source $VENV/bin/activate                         # LSF jobs below inherit this environment
 
-# Download datasets to HPC
+# Download and preprocess datasets -> $DATA_DIR/<dataset>
 if [ ! -z $step02 ]; then
-  for ds in $DATASETS; do
-    if [ -d $DATA_DIR/$ds ]; then
-      echo "[step02] $DATA_DIR/$ds already exists, skipping"
-      continue
-    fi
-    echo "[step02] downloading $ds to $DATA_DIR/$ds"
-    HF_HUB_OFFLINE=0 HF_DATASETS_OFFLINE=0  \
+  for ds in $datasets; do
+    HF_HUB_OFFLINE=0 HF_DATASETS_OFFLINE=0 \
       python -c "from src.data_utils.corpus import Corpus; Corpus('$ds', '$DATA_DIR')"
   done
 fi
 
-# Inspect datasets
+# Verify datasets
 if [ ! -z $step03 ]; then
-  HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 \
-    python -m src.data_utils.verify_datasets --data-dir $DATA_DIR $DATASETS
+  python -m src.data_utils.verify_datasets --data-dir $DATA_DIR $datasets
 fi
 
 # Download encoder weights
 if [ ! -z $step04 ]; then
   HF_HUB_OFFLINE=0 python -m src.retrievers.models.download_weights
+fi
+
+# Fine-tune the DPR encoder per dataset
+if [ ! -z $step05 ]; then
+  bsub <<EOF
+#BSUB -J dpr_train
+#BSUB -q gpua100
+#BSUB -gpu "num=1:mode=exclusive_process"
+#BSUB -n 4
+#BSUB -R "span[hosts=1]"
+#BSUB -R "rusage[mem=8GB]"
+#BSUB -W 06:00
+#BSUB -o logs/train_%J.out
+#BSUB -e logs/train_%J.err
+for ds in $datasets; do python -m src.training.train dataset=\$ds; done
+EOF
 fi

@@ -17,5 +17,5 @@ max_position_embeddings: 8192
 # Pooling and inference
 pooling_type: mean                  # mean | cls | max
 query_max_len: 64                   # queries average ~11 words
-doc_max_len: 1024                   # FiQA p95 (from steps 3) is ~630 tokens; 512 for SQuAD
+doc_max_len: 512                   # FiQA p95 (from steps 3) is ~630 tokens; 512 for SQuAD
 attn_implementation: sdpa           # sdpa | eager (needed for attention maps) | flash_attention_2
