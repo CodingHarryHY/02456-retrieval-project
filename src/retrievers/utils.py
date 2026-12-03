@@ -128,6 +128,53 @@ def plot_head_entropy(maps: torch.Tensor, layer_types: list[str] | None = None, 
     return ax
 
 
+def attention_rollout(maps: torch.Tensor, residual_weight: float = 0.5) -> torch.Tensor:
+    """
+    How much each output position draws on each input token
+    across all layers. maps [n_layers, n_heads, L, L] -> [L, L]. Heads are averaged and the residual
+    connection is modelled as identity with weight residual_weight.
+    """
+    eye = torch.eye(maps.shape[-1])
+    rollout = eye
+    for layer in maps.float():
+        a = residual_weight * eye + (1 - residual_weight) * layer.mean(0)
+        rollout = (a / a.sum(-1, keepdim=True)) @ rollout
+    return rollout
+
+
+def token_importance(maps: torch.Tensor, tokens=None, pooling: str = "mean", exclude_special: bool = True):
+    """
+    Share of the pooled embedding attributed to each input token, [L] summing to 1. pooling: 'mean' averages
+    the rollout rows of all positions (mean pooling), 'cls' takes row 0. exclude_special drops [CLS]/[SEP],
+    which otherwise absorb most of the mass as attention sinks.
+    """
+    rollout = attention_rollout(maps)
+    scores = rollout[0] if pooling == "cls" else rollout.mean(0)
+    if exclude_special and tokens is not None:
+        scores = scores * torch.tensor([t not in SPECIAL_TOKENS for t in tokens], dtype=scores.dtype)
+    return scores / scores.sum()
+
+
+def plot_token_importance(tokens, scores, ax=None, title: str = "", top_k: int = 30, color: str = "#257de0"):
+    """Bar per token. Long texts: the top_k tokens, kept in text order and labelled with their position."""
+    scores = scores.float().cpu()
+    labels = clean_tokens(tokens)
+    idx = list(range(len(tokens)))
+    if len(tokens) > top_k:
+        idx = sorted(scores.topk(top_k).indices.tolist())
+        labels = [f"{labels[i]} @{i}" for i in idx]
+    else:
+        labels = [labels[i] for i in idx]
+    if ax is None:
+        _, ax = plt.subplots(figsize=(max(4, 0.3 * len(idx)), 3))
+    ax.bar(range(len(idx)), scores[idx], color=color, width=0.8)
+    ax.set_xticks(range(len(idx)), labels, rotation=90, fontsize=7)
+    ax.set_ylabel("share of embedding")
+    ax.set_title(title, fontsize=9)
+    ax.spines[["top", "right"]].set_visible(False)
+    return ax
+
+
 def retrieveQueryAndGetRelevancies(model: Retriever, queries: list[Query], k: int):
     """
     @param model: Retrieval model

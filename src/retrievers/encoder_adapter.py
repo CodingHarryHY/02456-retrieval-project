@@ -11,12 +11,9 @@ class BaseEncoderAdapter(ABC):
     Base class for encoder adapters
     """
 
-    def __init__(self,
-                 model_name: str,
-                 similarity: str,
-                 pooling: str,
-                 max_length: int,
-                 checkpoint_path: str | None = None) -> None:
+    def __init__(
+        self, model_name: str, similarity: str, pooling: str, max_length: int, checkpoint_path: str | None = None
+    ) -> None:
         if similarity not in ("cosine", "dot"):
             raise ValueError(f"Unsupported similarity: {similarity!r}. Supported values are 'cosine' and 'dot'.")
 
@@ -30,7 +27,7 @@ class BaseEncoderAdapter(ABC):
 
     @property
     @abstractmethod
-    def dim(self) -> int :
+    def dim(self) -> int:
         """returns the dimension of the embeddings"""
         pass
 
@@ -50,9 +47,7 @@ class BaseEncoderAdapter(ABC):
         else:
             return embeddings.astype(np.float32)
 
-    def _pool(self,
-              last_hidden_state: torch.Tensor,
-              attention_mask: torch.Tensor) -> torch.Tensor:
+    def _pool(self, last_hidden_state: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
         """
         last_hidden_state: (B, L, D)
         attention_mask: (B, L)
@@ -98,7 +93,7 @@ class BaseEncoderAdapter(ABC):
             "similarity": self.similarity,
             "pooling": self.pooling,
             "max_length": self.max_length,
-            "checkpoint_path": self.checkpoint_path
+            "checkpoint_path": self.checkpoint_path,
         }
 
 
@@ -107,13 +102,15 @@ class DummyEncoderAdapter(BaseEncoderAdapter):
     a dummy encoder adapter that returns random embeddings for testing purposes
     """
 
-    def __init__(self,
-                 dim: int = 64,
-                 model_name: str = "dummy",
-                 similarity: str = "cosine",
-                 pooling: str = "mean",
-                 max_length: int = 128,
-                 checkpoint_path: str | None = None) -> None:
+    def __init__(
+        self,
+        dim: int = 64,
+        model_name: str = "dummy",
+        similarity: str = "cosine",
+        pooling: str = "mean",
+        max_length: int = 128,
+        checkpoint_path: str | None = None,
+    ) -> None:
         super().__init__(model_name, similarity, pooling, max_length, checkpoint_path)
         self._dim = dim
 
@@ -143,19 +140,20 @@ class DummyEncoderAdapter(BaseEncoderAdapter):
         return self._maybe_normalize(embeddings)
 
 
-
 class HFEncoderAdapter(BaseEncoderAdapter):
     """
     a huggingface encoder adapter that uses a huggingface model(sentence-transformers/all-MiniLM-L6-v2) to encode texts
     """
 
-    def __init__(self,
-                 model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
-                 similarity: str = "cosine",
-                 pooling: str = "mean",
-                 max_length: int = 256,
-                 checkpoint_path: str | None = None,
-                 device : str | None = None) -> None:
+    def __init__(
+        self,
+        model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
+        similarity: str = "cosine",
+        pooling: str = "mean",
+        max_length: int = 256,
+        checkpoint_path: str | None = None,
+        device: str | None = None,
+    ) -> None:
         super().__init__(model_name, similarity, pooling, max_length, checkpoint_path)
 
         if device is None:
@@ -202,15 +200,13 @@ class HFEncoderAdapter(BaseEncoderAdapter):
         vectors = []
         with torch.no_grad():
             for i in range(0, len(texts), batch_size):
-                batch_texts = texts[i: i + batch_size]
+                batch_texts = texts[i : i + batch_size]
 
                 # tokenize the batch of texts
                 # dict with keys: input_ids, attention_mask
-                encoded_input = self.tokenizer(batch_texts,
-                                               padding=True,
-                                               truncation=True,
-                                               max_length=self.max_length,
-                                               return_tensors="pt")
+                encoded_input = self.tokenizer(
+                    batch_texts, padding=True, truncation=True, max_length=self.max_length, return_tensors="pt"
+                )
 
                 # move the input tensors to the target device
                 encoded_input = {k: v.to(self.device) for k, v in encoded_input.items()}
@@ -219,7 +215,7 @@ class HFEncoderAdapter(BaseEncoderAdapter):
                 model_output = self.model(**encoded_input)
 
                 # pool the output to get a single vector per text
-                pooled_output = self._pool(model_output.last_hidden_state, encoded_input['attention_mask'])
+                pooled_output = self._pool(model_output.last_hidden_state, encoded_input["attention_mask"])
 
                 # convert to numpy and append to vectors
                 vectors.append(pooled_output.cpu().numpy())
@@ -232,21 +228,24 @@ class HFEncoderAdapter(BaseEncoderAdapter):
         embeddings = np.vstack(vectors).astype(np.float32)
         return self._maybe_normalize(embeddings)
 
+
 class CustomTorchEncoderAdapter(BaseEncoderAdapter):
     """
     a custom torch encoder adapter that uses a custom torch model to encode texts
     """
 
-    def __init__(self,
-                 model: torch.nn.Module,
-                 tokenizer,
-                 dim: int,
-                 model_name: str = "custom-dpr",
-                 similarity: str = "dot",
-                 pooling: str = "mean",
-                 max_length: int = 256,
-                 checkpoint_path: str | None = None,
-                 device : str | None = None) -> None:
+    def __init__(
+        self,
+        model: torch.nn.Module,
+        tokenizer,
+        dim: int,
+        model_name: str = "custom-dpr",
+        similarity: str = "dot",
+        pooling: str = "mean",
+        max_length: int = 256,
+        checkpoint_path: str | None = None,
+        device: str | None = None,
+    ) -> None:
         super().__init__(model_name, similarity, pooling, max_length, checkpoint_path)
         self.model = model
         self.tokenizer = tokenizer
@@ -274,9 +273,7 @@ class CustomTorchEncoderAdapter(BaseEncoderAdapter):
     def dim(self) -> int:
         return self._dim
 
-    def encode(self,
-               texts: list[str],
-               batch_size: int = 32) -> np.ndarray:
+    def encode(self, texts: list[str], batch_size: int = 32) -> np.ndarray:
         """
         encodes a list of texts into embeddings
         """
@@ -287,14 +284,12 @@ class CustomTorchEncoderAdapter(BaseEncoderAdapter):
         vectors = []
         with torch.no_grad():
             for i in range(0, len(texts), batch_size):
-                batch_texts = texts[i: i + batch_size]
+                batch_texts = texts[i : i + batch_size]
 
                 # tokenize the batch of texts
-                encoded_input = self.tokenizer(batch_texts,
-                                               padding=True,
-                                               truncation=True,
-                                               max_length=self.max_length,
-                                               return_tensors="pt")
+                encoded_input = self.tokenizer(
+                    batch_texts, padding=True, truncation=True, max_length=self.max_length, return_tensors="pt"
+                )
 
                 # move the input tensors to the target device
                 encoded_input = {k: v.to(self.device) for k, v in encoded_input.items()}
@@ -316,3 +311,26 @@ class CustomTorchEncoderAdapter(BaseEncoderAdapter):
         # concatenate vectors into a shape is (len(texts), dim), dtype is np.float32 ndarray
         embeddings = np.vstack(vectors).astype(np.float32)
         return self._maybe_normalize(embeddings)
+
+
+class TransformerEncoderAdapter(BaseEncoderAdapter):
+    """
+    Wraps src.retrievers.models.encoder.TransformerEncoder (local pinned ModernBERT, config/model/encoder.yaml)
+    so DPR / FAISS can use it. kind: 'query' or 'doc', selects the max length.
+    """
+
+    def __init__(self, encoder, kind: str, similarity: str = "cosine", checkpoint_path: str | None = None) -> None:
+        m = encoder.cfg.model
+        max_length = m.query_max_len if kind == "query" else m.doc_max_len
+        super().__init__(m.hf_repo, similarity, m.pooling_type, max_length, checkpoint_path)
+        self.encoder = encoder
+        self.kind = kind
+
+    @property
+    def dim(self) -> int:
+        return self.encoder.model.config.hidden_size
+
+    def encode(self, texts: list[str], batch_size: int = 32) -> np.ndarray:
+        if not texts:
+            return np.empty((0, self.dim), dtype=np.float32)
+        return self._maybe_normalize(self.encoder.encode(texts, self.kind, batch_size).numpy())
