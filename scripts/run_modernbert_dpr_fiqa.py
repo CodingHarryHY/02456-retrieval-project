@@ -108,7 +108,7 @@ def main() -> None:
     t_load = time.perf_counter()
     query_encoder = HFEncoderAdapter(
         model_name=MODEL_NAME,
-        similarity="dot",
+        similarity="cosine",
         pooling="mean",
         max_length=64,
         checkpoint_path=args.query_ckpt,
@@ -116,7 +116,7 @@ def main() -> None:
     )
     doc_encoder = HFEncoderAdapter(
         model_name=MODEL_NAME,
-        similarity="dot",
+        similarity="cosine",
         pooling="mean",
         max_length=512,
         checkpoint_path=args.doc_ckpt,
