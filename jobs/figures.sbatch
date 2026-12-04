@@ -5,7 +5,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=8GB
 #SBATCH --time=01:00:00
-#SBATCH --account=tanel_alumae
+#SBATCH --account=project_tanel_alumae
 #SBATCH --output=logs/figures_%j.out
 #SBATCH --error=logs/figures_%j.err
 set -e
