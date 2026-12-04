@@ -49,7 +49,11 @@ submit() {
 
 # Create venv and install the project
 if [ ! -z $step01 ]; then
-  [ -d $VENV ] || python3 -m venv $VENV
+  if [ $cluster = taltech ]; then
+    export PATH=$HOME/.local/bin:$PATH
+    [ -d $VENV ] || uv venv --seed --python 3.10 $VENV   
+    [ -d $VENV ] || python3 -m venv $VENV
+  fi
   source $VENV/bin/activate
   python -m pip install -U pip
   python -m pip install -e .
