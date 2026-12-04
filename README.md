@@ -14,24 +14,6 @@ Qingzhe Cai (S260129) · Artem Fedorchenko (S262247) · Yu Han (S252703) · Junb
 
 ## Reproduce
 
-To inspect a single retrieval on the locally prepared FiQA data, run these from
-the project root with the project environment active:
-
-```bash
-python demo_retrieval.py --query-index 0
-python demo_retrieval.py --query-index 1
-```
-
-Both commands use the same pool: all passages from the first 10 rows of
-`retrieval_data/fiqa/train`. Choose an index from 0 to 9, or increase
-`--pool-queries` to inspect later rows. Each passage scores one point per
-distinct lowercase word or number shared with the question; ties are ordered by
-passage ID as a string. The script prints candidate examples, the top three,
-and the rank of the first passage marked relevant by FiQA. This small pool
-checks the data and retrieval flow; it does not measure full-corpus performance.
-
-To run the full pipeline (training, evaluation, and plotting):
-
 ```bash
 ./run.sh --steps 5-7    # train, evaluate, plot -> outputs/
 ```
