@@ -20,22 +20,17 @@ Qingzhe Cai (S260129) · Artem Fedorchenko (S262247) · Yu Han (S252703) · Junb
 
 ### Dense Passage Retrieval (FAISS Vector Index)
 
-Ensure `faiss-cpu` is installed in the active environment (`pip install faiss-cpu`). Given trained ModernBERT dual-encoder checkpoints (`query_encoder.pt` and `doc_encoder.pt`), you can run a quick smoke check (20 passages, 5 validation queries) or full FiQA indexing and evaluation:
-
 ```bash
-# Quick smoke check (does not save or overwrite full index)
 python -m scripts.run_modernbert_dpr_fiqa --smoke \
-  --query_ckpt <path/to/query_encoder.pt> \
-  --doc_ckpt <path/to/doc_encoder.pt>
+  --query_ckpt <query_encoder.pt> --doc_ckpt <doc_encoder.pt>         # 20 passages, 5 queries
 
-# Full FiQA indexing (17,110 passages) and Val/Test evaluation (k=5, 10, 20)
-python -m scripts.run_modernbert_dpr_fiqa --batch_size 16 \
-  --query_ckpt <path/to/query_encoder.pt> \
-  --doc_ckpt <path/to/doc_encoder.pt> \
-  --index_dir outputs/indexes/fiqa_modernbert
+python -m scripts.run_modernbert_dpr_fiqa \
+  --query_ckpt <query_encoder.pt> --doc_ckpt <doc_encoder.pt> \
+  --index_dir outputs/indexes/fiqa_modernbert                         # full index + val/test metrics
 ```
 
-The first full run encodes all passages, saves the FAISS index (`index.faiss`, `documents.json`, and `metadata.json`) under `--index_dir`, reports Precision@k / Recall@k / MRR@k on FiQA validation and test splits, and exports top-5 sample predictions to `outputs/dpr/`. Subsequent runs verify metadata and reload the persisted index directly without re-encoding documents. Pass `--device cpu` if GPU/MPS is unavailable.
+The FAISS index is saved to `--index_dir` and reloaded on later runs. Add `--device cpu` if no GPU is available.
+
 
 ## Structure
 
