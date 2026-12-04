@@ -1,32 +1,28 @@
-# 02456 Retrieval Project
+<div align="center">
+<h1>DTU 02456 Retrieval Project</h1>
+Qingzhe Cai (S260129) · Artem Fedorchenko (S262247) · Yu Han (S252703) · Junbo Xia (S260503)
+<br><br>
+<a href="assets/attention_q87600.pdf"><img src="assets/attention_q87600.png" width="700"></a>
+</div>
 
-Starter code for information retrieval project work in the 02456 Deep Learning course (Fall 2026).
 
 ## Setup
 
-Requires Python 3.10+.
-
 ```bash
-pip install -r requirements.txt
+./run.sh --steps 1-4    # environment (uv or pip), datasets, ModernBERT weights
 ```
 
-## Usage
+## Reproduce
 
 ```bash
-python main.py            # Run TF-IDF on FIQA
-python main.py top_k=20   # Override a config value
+./run.sh --steps 5-7    # train, evaluate, plot -> outputs/
 ```
-
-This prints recall@k for the train, validation and test splits. Settings are managed with Hydra in `configs/`.
 
 ## Structure
 
 ```
-configs/           Experiment, dataset, retriever, and model settings.
-main.py           Runs retrieval using TF-IDF and a preliminary evaluation pipeline.
-src/
-├── data_utils/   Dataset loading, corpus, document and query classes.
-├── retrievers/   Retriever base class, TF-IDF, BM25 and DPR.
-├── training/     DPR loss and trainer.
-└── evaluation/   Recall metric.
+run.sh       pipeline (steps 1–7)
+jobs/        cluster job scripts
+configs/     Hydra configs
+src/         data, retrievers, training, evaluation, visualization
 ```

@@ -3,7 +3,7 @@
 # Begin configuration section.
 steps="1-100"
 datasets="fiqa squad"
-cluster="taltech"
+cluster="dtu"
 
 . ./scripts/parse_options.sh
 
@@ -49,10 +49,9 @@ submit() {
 
 # Create venv and install the project
 if [ ! -z $step01 ]; then
-  if [ $cluster = taltech ]; then
-    export PATH=$HOME/.local/bin:$PATH
-    [ -d $VENV ] || uv venv --seed --python 3.10 $VENV   
-    [ -d $VENV ] || python3 -m venv $VENV
+  export PATH=$HOME/.local/bin:$PATH              # where the uv installer puts uv
+  if [ ! -d $VENV ]; then
+    if command -v uv >/dev/null; then uv venv --seed --python 3.10 $VENV; else python3 -m venv $VENV; fi
   fi
   source $VENV/bin/activate
   python -m pip install -U pip
