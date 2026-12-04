@@ -1,0 +1,11 @@
+#!/bin/bash
+#BSUB -J dpr_figures
+#BSUB -q hpc
+#BSUB -n 4
+#BSUB -R "span[hosts=1]"
+#BSUB -R "rusage[mem=4GB]"
+#BSUB -W 01:00
+#BSUB -o logs/figures_%J.out
+#BSUB -e logs/figures_%J.err
+set -e
+for ds in ${DATASETS:-fiqa squad}; do python -m src.visualization.figures dataset=$ds; done

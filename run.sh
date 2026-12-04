@@ -3,10 +3,12 @@
 # Begin configuration section.
 steps="1-100"
 datasets="fiqa squad"
+cluster="taltech"
 
 . ./scripts/parse_options.sh
 
 [ -n "$datasets" ] || { echo "$0: no datasets given" >&2; exit 1; }
+case $cluster in dtu|taltech) ;; *) echo "$0: unknown cluster $cluster" >&2; exit 1;; esac
 
 steps=$(echo $steps | perl -e '$steps=<STDIN>;  $has_format = 0;
   if($steps =~ m:(\d+)\-$:g){$start = $1; $end = $start + 10; $has_format ++;}
@@ -23,13 +25,27 @@ fi
 set -e # exit on error
 
 VENV=.bert-gpu
-PY_MODULE=python3/3.10.13
 DATA_DIR=retrieval_data
 
-module load $PY_MODULE
+if [ $cluster = dtu ]; then
+  module load python3/3.10.13
+fi                                       
 unset PYTHONPATH                                  
 export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1     
-mkdir -p logs                                     
+mkdir -p logs 
+export DATASETS="$datasets"
+
+submit() {
+  local out
+  if [ $cluster = taltech ]; then
+    out=$(sbatch --parsable ${2:+--dependency=afterok:$2 --kill-on-invalid-dep=yes} jobs/$1.sbatch) || return 1
+  else
+    out=$(bsub ${2:+-w "done($2)"} < jobs/$1.lsf) || return 1
+  fi
+  local id=$(echo "$out" | grep -o '[0-9]\+' | head -1)
+  echo "submitted $1 job $id${2:+ (waits for job $2)}" >&2
+  echo $id
+}
 
 # Create venv and install the project
 if [ ! -z $step01 ]; then
@@ -39,9 +55,9 @@ if [ ! -z $step01 ]; then
   python -m pip install -e .
 fi
 
-source $VENV/bin/activate                         # LSF jobs below inherit this environment
+source $VENV/bin/activate                       
 
-# Download and preprocess datasets -> $DATA_DIR/<dataset>
+# Download and preprocess datasets
 if [ ! -z $step02 ]; then
   for ds in $datasets; do
     HF_HUB_OFFLINE=0 HF_DATASETS_OFFLINE=0 \
@@ -61,17 +77,15 @@ fi
 
 # Fine-tune the DPR encoder per dataset
 if [ ! -z $step05 ]; then
-  bsub <<EOF
-#BSUB -J dpr_train
-#BSUB -q gpua100
-#BSUB -gpu "num=1:mode=exclusive_process"
-#BSUB -n 4
-#BSUB -R "span[hosts=1]"
-#BSUB -R "rusage[mem=8GB]"
-#BSUB -W 06:00
-#BSUB -o logs/train_%J.out
-#BSUB -e logs/train_%J.err
-set -e
-for ds in $datasets; do python -m src.training.train dataset=\$ds; done
-EOF
+  train_job=$(submit train)
+fi
+
+# Evaluate TF-IDF, BM25, pretrained and fine-tuned DPR on the test split
+if [ ! -z $step06 ]; then
+  eval_job=$(submit eval $train_job)
+fi
+
+# Plot figures and write the LaTeX results table
+if [ ! -z $step07 ]; then
+  submit figures $eval_job > /dev/null
 fi

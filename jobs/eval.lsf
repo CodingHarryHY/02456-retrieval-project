@@ -1,0 +1,12 @@
+#!/bin/bash
+#BSUB -J dpr_eval
+#BSUB -q gpua100
+#BSUB -gpu "num=1:mode=exclusive_process"
+#BSUB -n 4
+#BSUB -R "span[hosts=1]"
+#BSUB -R "rusage[mem=8GB]"
+#BSUB -W 02:00
+#BSUB -o logs/eval_%J.out
+#BSUB -e logs/eval_%J.err
+set -e
+for ds in ${DATASETS:-fiqa squad}; do python -m src.evaluation.evaluate dataset=$ds; done
