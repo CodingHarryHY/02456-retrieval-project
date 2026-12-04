@@ -2,8 +2,11 @@
 
 # Begin configuration section.
 steps="1-100"
+datasets="fiqa squad"
 
 . ./scripts/parse_options.sh
+
+[ -n "$datasets" ] || { echo "$0: no datasets given" >&2; exit 1; }
 
 steps=$(echo $steps | perl -e '$steps=<STDIN>;  $has_format = 0;
   if($steps =~ m:(\d+)\-$:g){$start = $1; $end = $start + 10; $has_format ++;}
@@ -68,6 +71,7 @@ if [ ! -z $step05 ]; then
 #BSUB -W 06:00
 #BSUB -o logs/train_%J.out
 #BSUB -e logs/train_%J.err
+set -e
 for ds in $datasets; do python -m src.training.train dataset=\$ds; done
 EOF
 fi
